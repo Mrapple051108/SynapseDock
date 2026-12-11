@@ -220,12 +220,14 @@ flowchart LR
 ### 5. 大规模数据下的理论检索耗时推演（`100k ～ 1M` 条记忆）
 
 基于源码实际算法复杂度与本机 `N = 50,000` 实测系数建立解析模型：
-- **簇数策略**：$K(N) = \operatorname{clamp}(\operatorname{round}(\sqrt{N}/2), 8, 256)$；每次查询先计算 $K$ 个质心内积，再仅对命中的 `nprobe` 簇内文档执行 AVX2/FMA `int8` 量化内积与 BlockMax BM25 融合（`N = 50,000` 实测平均扫表 `7,172` 行、单线程混合检索 P50 = `4.33 ms`，折合单候选行约 `0.60 µs`）。
-- **神经网络固定开销（与总库规模 $N$ 无关，$O(1)$）**：查询向量化（`bge-small-zh-v1.5`）冷查询 **`~2.0 ms`**（LRU 命中 `< 0.001 ms`）；交叉编码精排固定截断前 **`RERANK_LIMIT = 14`** 条 180 字摘要，耗时恒定约 **`110–150 ms`**。
+- **簇数策略**：$`K(N) = \mathrm{clamp}(\mathrm{round}(\sqrt{N}/2), 8, 256)`$；每次查询先计算 `K` 个质心内积，再仅对命中的 `nprobe` 簇内文档执行 AVX2/FMA `int8` 量化内积与 BlockMax BM25 融合（`N = 50,000` 实测平均扫表 `7,172` 行、单线程混合检索 P50 = `4.33 ms`，折合单候选行约 `0.60 µs`）。
+- **神经网络固定开销（与总库规模 `N` 无关，`O(1)`）**：查询向量化（`bge-small-zh-v1.5`）冷查询 **`~2.0 ms`**（LRU 命中 `< 0.001 ms`）；交叉编码精排固定截断前 **`RERANK_LIMIT = 14`** 条 180 字摘要，耗时恒定约 **`110–150 ms`**。
 
-$$T_{\text{total}}(N) \approx T_{\text{embed}} + \underbrace{c_{\text{ivf}} \cdot \frac{\text{nprobe}}{K(N)} \cdot N + c_{\text{bm25}} \cdot \log N}_{\text{IVF + BM25 粗召回}} + \underbrace{T_{\text{rerank}}(\text{Top-14})}_{\text{仅 Rerank=ON 触发，} O(1)}$$
+```math
+T_{\text{total}}(N) \approx T_{\text{embed}} + \underbrace{c_{\text{ivf}} \cdot \frac{\text{nprobe}}{K(N)} \cdot N + c_{\text{bm25}} \cdot \log N}_{\text{IVF + BM25}} + \underbrace{T_{\text{rerank}}(\text{Top-14})}_{\text{Rerank=ON, } O(1)}
+```
 
-| 数据规模 $N$ | 质心数 $K$ | 预计 IVF 扫描行数 | 理论粗召回耗时（单线程） | 理论端到端（`Rerank=OFF`） | 理论端到端（`Rerank=ON`） | 估算常驻内存（512d `int8` + 倒排） | 备注 |
+| 数据规模 N | 质心数 K | 预计 IVF 扫描行数 | 理论粗召回耗时（单线程） | 理论端到端（`Rerank=OFF`） | 理论端到端（`Rerank=ON`） | 估算常驻内存（512d `int8` + 倒排） | 备注 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | **`50,000`（实测锚点）** | `112` | `~7,172`（14.3%） | **`4.33 ms`**（实测） | **`~6.3 ms`** | **`~120–155 ms`** | `~55 MB` | 8 线程并发实测 `1,790 QPS` |
 | **`100,000`（理论估算）** | `158` | `~10,200`（10.2%） | **`~6–9 ms`** | **`~8–11 ms`** | **`~120–160 ms`** | `~110 MB` | 个人多项目长期积累上限级别 |

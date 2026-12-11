@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Signature SynapseDock Flat-Modern Indigo-Cobalt Gradient -->
+    <linearGradient id="sdBg" x1="0.10" y1="0.06" x2="0.90" y2="0.94">
+      <stop offset="0%" stop-color="#1E2F8F"/>
+      <stop offset="100%" stop-color="#4B4DF0"/>
+    </linearGradient>
+
+    <clipPath id="squircleClip">
+      <rect x="24" y="24" width="464" height="464" rx="112" ry="112"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#squircleClip)">
+    <!-- Clean Flat Squircle Base -->
+    <rect x="24" y="24" width="464" height="464" fill="url(#sdBg)"/>
+
+    <!-- Outer Orbital Dock Ring (264 deg sweep, symmetric docking bay at -35 deg) -->
+    <!-- r = 152, start = 13 deg (lower-right), end = 277 deg (top) clockwise -->
+    <path d="M 404.1 290.2 A 152 152 0 1 1 274.5 105.1"
+          fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round"/>
+
+    <!-- Inner Counter-Sweeping Synaptic Orbit Arc (r = 89, 224 deg sweep opening lower-left) -->
+    <!-- start = 196 deg, end = 60 deg clockwise -->
+    <path d="M 170.4 231.5 A 89 89 0 1 1 300.5 333.1"
+          fill="none" stroke="#7DD3FC" stroke-width="27" stroke-linecap="round"/>
+
+    <!-- Central Hub Core -->
+    <circle cx="256" cy="256" r="35" fill="#FFFFFF"/>
+
+    <!-- Docked Agent Satellite entering the upper-right orbital bay (-35 deg, r = 152) -->
+    <circle cx="380.5" cy="168.8" r="27" fill="#5EEAD4"/>
+  </g>
+</svg>

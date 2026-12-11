@@ -1,0 +1,15 @@
+/target
+/dist
+/ui/build
+/release
+/.idea
+/.vscode
+*.log
+*.onnx
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.pem
+*.key
+*.zip
